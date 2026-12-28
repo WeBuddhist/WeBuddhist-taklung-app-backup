@@ -15,6 +15,7 @@ import 'package:flutter_pecha/features/connect/presentation/screens/connect_tab_
 import 'package:flutter_pecha/features/home/presentation/screens/home_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/widgets/verse_home_widget_sync.dart';
 import 'package:flutter_pecha/features/live/presentation/screens/live_screen.dart';
+import 'package:flutter_pecha/features/live/presentation/screens/live_test_stream.dart';
 import 'package:flutter_pecha/features/practice/presentation/screens/practice_explore_screen.dart';
 import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_bar.dart';
 import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_item.dart';
@@ -54,7 +55,7 @@ final pendingOnboardingLandingProvider =
 /// [connectHasUnread] dots the Connect tab: a joined space has unread chat or
 /// prayer requests. With `LEARN_TAB_ENABLED` on the bar reads Home · Learn ·
 /// Practice · Connect · Me; off, Home · Practice · Connect · Me. A brand with
-/// Live ([Brand.showsLive]) adds it between Practice and Connect. Only the
+/// Live ([showsLiveTab]) adds it between Practice and Connect. Only the
 /// list order moves: each item's `type` stays its [MainTab] index.
 List<AppBottomBarItemModel<int>> mainNavigationItems(
   BuildContext context, {
@@ -86,7 +87,7 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
         selectedIcon: const MeditationIcon(fill: true),
         unSelectedIcon: const MeditationIcon(),
       ),
-    if (Brand.showsLive)
+    if (showsLiveTab)
       AppBottomBarItemModel(
         type: MainTab.live.index,
         label: localizations.nav_live,

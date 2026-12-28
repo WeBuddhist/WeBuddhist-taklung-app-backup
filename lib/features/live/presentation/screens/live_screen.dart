@@ -16,6 +16,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_live_toggles.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_replays_menu.dart';
 import 'package:flutter_pecha/features/live/presentation/providers/live_providers.dart';
+import 'package:flutter_pecha/features/live/presentation/screens/live_test_stream.dart';
 import 'package:flutter_pecha/features/live/presentation/widgets/live_chapters_tab.dart';
 import 'package:flutter_pecha/features/live/presentation/widgets/live_message.dart';
 import 'package:flutter_pecha/features/live/presentation/widgets/live_recordings_tab.dart';
@@ -41,6 +42,16 @@ class LiveScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Debug builds can try the tab on any video while no event is set.
+    final testVideoId = LiveTestStream.videoId;
+    if (eventId.isEmpty && testVideoId != null) {
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: LiveTestBody(videoId: testVideoId),
+        ),
+      );
+    }
     final canWatch = ref.watch(
       authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
     );

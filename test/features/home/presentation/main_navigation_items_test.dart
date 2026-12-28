@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/widgets/meditation_icon.dart';
 import 'package:flutter_pecha/core/widgets/reels_icon.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/user_notifier
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/user_state.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:flutter_pecha/features/live/presentation/screens/live_test_stream.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -161,7 +161,7 @@ void main() {
     testWidgets('Live sits between Practice and Connect, only with the brand '
         'switch', (tester) async {
       final order = await _barOrder(tester);
-      if (!Brand.showsLive) {
+      if (!showsLiveTab) {
         expect(order, isNot(contains(MainTab.live.index)));
         return;
       }
