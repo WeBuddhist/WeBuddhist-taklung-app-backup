@@ -33,6 +33,12 @@ abstract final class Brand {
     defaultValue: 'assets/images/webuddhist_logo.png',
   );
 
+  /// Whether the splash logo starts on its side and turns upright as it grows.
+  static const bool splashLogoTurns = bool.fromEnvironment(
+    'BRAND_SPLASH_LOGO_TURNS',
+    defaultValue: true,
+  );
+
   /// Interface languages, comma-separated language tags.
   static const String languagesSetting = String.fromEnvironment(
     'BRAND_LANGUAGES',
@@ -253,6 +259,7 @@ abstract final class Brand {
     'BRAND_WORDMARK_FIRST': wordmarkFirst,
     'BRAND_WORDMARK_SECOND': wordmarkSecond,
     'BRAND_LOGO_ASSET': logoAsset,
+    'BRAND_SPLASH_LOGO_TURNS': splashLogoTurns,
     'BRAND_LANGUAGES': languagesSetting,
     'BRAND_COLOR_PRIMARY': colorPrimary,
     'BRAND_COLOR_PRIMARY_LIGHT': colorPrimaryLight,

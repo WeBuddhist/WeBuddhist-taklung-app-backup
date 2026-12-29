@@ -82,9 +82,11 @@ class _SplashScreenState extends State<SplashScreen>
   static const _pulseDelay = SplashExitTransition.duration;
 
   // Keep in sync with the native launch screens (60dp / 60pt logo, turned
-  // 90° clockwise), so the first Flutter frame matches what they drew.
+  // 90° clockwise when the brand's logo turns), so the first Flutter frame
+  // matches what they drew.
   static const double _launchLogoSize = 60;
-  static const double _launchLogoTurn = math.pi / 2;
+  static const double _launchLogoTurn =
+      Brand.splashLogoTurns ? math.pi / 2 : 0;
   static const double _logoSize = 144;
   static const double _taglineGap = 24;
   static const double _taglineFontSize = 20;
