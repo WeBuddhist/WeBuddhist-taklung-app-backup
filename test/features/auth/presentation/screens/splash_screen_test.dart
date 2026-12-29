@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
@@ -108,6 +109,33 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(logoWidth(tester), greaterThan(144.5));
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('starts the logo on its side only when the brand turns it', (
+    tester,
+  ) async {
+    // The sine of the logo's angle: 1 on its side, 0 upright.
+    double logoTurn() =>
+        tester
+            .widget<Transform>(
+              find
+                  .ancestor(
+                    of: find.byType(Image),
+                    matching: find.byType(Transform),
+                  )
+                  .first,
+            )
+            .transform
+            .entry(1, 0);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: SplashScreen(tagline: tagline)),
+    );
+    expect(logoTurn(), closeTo(Brand.splashLogoTurns ? 1 : 0, 0.001));
+
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(logoTurn(), closeTo(0, 0.001));
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('reads as one sentence to assistive technology', (tester) async {

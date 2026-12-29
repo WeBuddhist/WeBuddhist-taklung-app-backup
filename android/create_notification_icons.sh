@@ -1,15 +1,15 @@
 #!/bin/bash
-# Regenerates android/app/src/main/res/drawable-*/ic_notification.png from the app logo.
-# Uses the full-colour logo so OEM skins that skip tinting show it as-is; stock Android
-# tints the alpha mask with notification_accent. Requires ImageMagick.
+# Regenerates android/app/src/main/res/drawable-*/ic_notification.png from Taklung's notification icon,
+# a white Dharma wheel: Android draws only the shape, tinted with notification_accent, and
+# the full emblem would be a plain disc. Requires ImageMagick.
 
 set -e
 
 cd "$(dirname "$0")"
-SRC="../assets/images/webuddhist_logo.png"
+SRC="../brand/taklung/icon/notification_icon.png"
 RES_DIR="app/src/main/res"
 
-[ -f "$SRC" ] || { echo "Error: logo not found at $SRC"; exit 1; }
+[ -f "$SRC" ] || { echo "Error: icon not found at $SRC"; exit 1; }
 command -v magick >/dev/null || { echo "Error: ImageMagick (magick) not installed"; exit 1; }
 
 for item in mdpi:24 hdpi:36 xhdpi:48 xxhdpi:72 xxxhdpi:96; do

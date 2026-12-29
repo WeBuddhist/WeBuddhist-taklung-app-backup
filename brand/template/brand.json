@@ -5,6 +5,7 @@
   "BRAND_WORDMARK_FIRST": "Your app",
   "BRAND_WORDMARK_SECOND": "",
   "BRAND_LOGO_ASSET": "",
+  "BRAND_SPLASH_LOGO_TURNS": false,
   "BRAND_LANGUAGES": "en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it",
   "BRAND_COLOR_PRIMARY": "0xFF4A6FA5",
   "BRAND_COLOR_PRIMARY_LIGHT": "0xFF6E8CB7",
