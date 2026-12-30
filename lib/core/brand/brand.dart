@@ -222,6 +222,10 @@ abstract final class Brand {
     'BRAND_FEATURE_CALENDAR',
     defaultValue: true,
   );
+  static const bool featureCalendarTab = bool.fromEnvironment(
+    'BRAND_FEATURE_CALENDAR_TAB',
+    defaultValue: false,
+  );
   static const bool featureTimer = bool.fromEnvironment(
     'BRAND_FEATURE_TIMER',
     defaultValue: true,
@@ -238,6 +242,10 @@ abstract final class Brand {
     'BRAND_FEATURE_LIVE',
     defaultValue: false,
   );
+
+  /// Whether Calendar has a tab. Connect then leaves the bottom bar for the Me
+  /// page, and the calendar button leaves Home's header.
+  static const bool showsCalendarTab = featureCalendar && featureCalendarTab;
 
   // ============ Live ============
   /// The event the Live tab streams and follows. Empty hides the tab.
@@ -259,6 +267,7 @@ abstract final class Brand {
     BrandFeature.prayerRequests => featurePrayerRequests,
     BrandFeature.mala => featureMala,
     BrandFeature.calendar => featureCalendar,
+    BrandFeature.calendarTab => featureCalendarTab,
     BrandFeature.timer => featureTimer,
     BrandFeature.poems => featurePoems,
     BrandFeature.learn => featureLearn,
@@ -307,6 +316,7 @@ abstract final class Brand {
     'BRAND_FEATURE_PRAYER_REQUESTS': featurePrayerRequests,
     'BRAND_FEATURE_MALA': featureMala,
     'BRAND_FEATURE_CALENDAR': featureCalendar,
+    'BRAND_FEATURE_CALENDAR_TAB': featureCalendarTab,
     'BRAND_FEATURE_TIMER': featureTimer,
     'BRAND_FEATURE_POEMS': featurePoems,
     'BRAND_FEATURE_LEARN': featureLearn,
@@ -328,6 +338,7 @@ enum BrandFeature {
   prayerRequests,
   mala,
   calendar,
+  calendarTab,
   timer,
   poems,
   learn,
