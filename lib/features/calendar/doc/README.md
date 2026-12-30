@@ -4,11 +4,11 @@
 
 ## Purpose
 
-Tibetan lunar calendar: Gregorian grid with lunar day info and moon phases (screen at `/home/calendar`, opened from the home header calendar button). The engine is also used by group events for lunar repeat rules.
+Tibetan lunar calendar: Gregorian grid with lunar day info and moon phases (screen at `/home/calendar`, opened from the home header calendar button, or the Calendar tab with `BRAND_FEATURE_CALENDAR_TAB`). The engine is also used by group events for lunar repeat rules.
 
 ## User-facing functionality
 
-- Calendar screen (`TibetanCalendarScreen`, route `AppRoutes.calendar` = `/home/calendar`): back, "Calendar", ⋮ menu
+- Calendar screen (`TibetanCalendarScreen`, route `AppRoutes.calendar` = `/home/calendar`): back (not as a tab, `isTab`), "Calendar", ⋮ menu
 - Below the header: the selected day with a Today pill (disabled while today is selected and its month is in the grid), the first-visit calendar card, the top card, the selected day's items, month navigation and the grid
 - **Top card:** with a Vajrayana calendar, the astrology card ("Today's astrology" / "Astrology", "Day 10 · 10th lunar month · 2153" in the viewer's Tibetan calendar, "(repeated)" on a doubled day) opening `/home/calendar/astrology?date=`; otherwise the lunar card (`CalendarHeaderCard`)
 - **Items** of the selected day: the first, then "Show N more". Tradition calendar items (practice days 8/10/15/25/30, Losar, observances and anniversaries from the data), space calendar items, space events, personal events. Calendar items open a detail sheet only when they have a description
@@ -109,7 +109,7 @@ calendar/
 | New practice day / observance | `calendarItemsFor`, `TibetanObservance`, `observanceLabel` |
 | Cell UI change | `calendar_day_cell.dart`, `tibetan_calendar_grid.dart` |
 | API shape change | models → repository → `resolvedMonthDaysProvider` merge logic |
-| Home entry point | `home/.../home_header.dart` (calendar button) |
+| Home entry point | `home/.../home_header.dart` (calendar button), `main_navigation_screen.dart` (Calendar tab) |
 
 ### Testing
 

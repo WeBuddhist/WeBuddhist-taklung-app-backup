@@ -8,7 +8,7 @@
 
 ## User-facing functionality
 
-- Me tab: profile header with traditions; "My practice" (streak with this month's days, then totals, or ways to start for a new member); the user's lists with counts (prayer requests, spaces, bookmarks)
+- Me tab: profile header with traditions; "My practice" (streak with this month's days, then totals, or ways to start for a new member); the user's lists with counts (prayer requests, spaces, bookmarks), then Connect when Calendar has its place in the bottom bar (`BRAND_FEATURE_CALENDAR_TAB`)
 - Guest account: `MeLogInButton` under the profile header opens `LoginDrawer` (`me_log_in`); a full account does not see it
 - My practice (See all, or the streak card): any past month day by day, the year's months, milestones
 - Settings (`/home/settings`): edit profile (signed-in only), language, notifications link, theme toggle, about, legal, Help & contact (→ **feedback**), sign in / log out
