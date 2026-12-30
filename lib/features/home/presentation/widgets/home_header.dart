@@ -31,10 +31,13 @@ class HomeTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
   static const double tibetanGreetingTopPadding = 6;
   // Shorter than the default bar so the event badge sits closer to the greeting.
   static const double _toolbarHeight = 44;
+  // The Calendar tab, when there is one, takes the button's place.
+  static const bool _showsCalendarButton =
+      Brand.featureCalendar && !Brand.showsCalendarTab;
   // Streak, calendar and chat, plus the trailing gap; less the 48 of each
-  // icon the brand leaves out.
+  // icon left out.
   static const double _actionsReserveWidth =
-      196 - (Brand.featureCalendar ? 0 : 48) - (Brand.featureChat ? 0 : 48);
+      196 - (_showsCalendarButton ? 0 : 48) - (Brand.featureChat ? 0 : 48);
   static const double _tibetanNameLineSpacing = 2;
   // A very long name wraps onto this many lines, as in the home header design.
   static const int _maxGreetingLines = 3;
@@ -169,7 +172,7 @@ class HomeTabAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       actions: [
         _pinToFirstLine(context, _StreakBadge(count: streakCount)),
-        if (Brand.featureCalendar)
+        if (_showsCalendarButton)
           _pinToFirstLine(
             context,
             IconButton(

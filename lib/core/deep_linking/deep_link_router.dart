@@ -487,8 +487,9 @@ const int _homeTabIndex = 0;
 /// Bottom nav tab index for the Me screen (matches MainTab.me.index == 3).
 const int _meTabIndex = 3;
 
-/// Bottom nav tab index for the Connect screen (matches MainTab.connect.index == 2).
-const int _connectTabIndex = 2;
+/// Bottom nav tab index for the Connect screen (matches MainTab.connect.index
+/// == 2), or for Me in an app where Connect opens from there.
+const int _connectTabIndex = Brand.showsCalendarTab ? _meTabIndex : 2;
 
 class _DeepLinkDestination {
   final String location;
