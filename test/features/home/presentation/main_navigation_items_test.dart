@@ -10,6 +10,7 @@ import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/user_state.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter_pecha/features/live/presentation/screens/live_test_stream.dart';
+import 'package:flutter_pecha/shared/widgets/appBottomNavBar/app_bottom_nav_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,19 +37,34 @@ Widget _app(Widget child) {
 }
 
 /// The tab types [mainNavigationItems] draws, in bar order.
-Future<List<int>> _barOrder(WidgetTester tester) async {
-  late List<int> types;
+Future<List<int>> _barOrder(
+  WidgetTester tester, {
+  bool calendarTab = false,
+}) async => [
+  for (final item in await _items(tester, calendarTab: calendarTab)) item.type,
+];
+
+Future<List<AppBottomBarItemModel<int>>> _items(
+  WidgetTester tester, {
+  required bool calendarTab,
+  bool connectHasUnread = false,
+}) async {
+  late List<AppBottomBarItemModel<int>> items;
   await tester.pumpWidget(
     _app(
       Builder(
         builder: (context) {
-          types = [for (final item in mainNavigationItems(context)) item.type];
+          items = mainNavigationItems(
+            context,
+            calendarTab: calendarTab,
+            connectHasUnread: connectHasUnread,
+          );
           return const SizedBox.shrink();
         },
       ),
     ),
   );
-  return types;
+  return items;
 }
 
 Future<ProviderContainer> _pumpBar(WidgetTester tester) async {
@@ -101,6 +117,7 @@ void main() {
       expect(MainTab.me.index, 3);
       expect(MainTab.learn.index, 4);
       expect(MainTab.live.index, 5);
+      expect(MainTab.calendar.index, 6);
     });
 
     testWidgets('Learn shows the reels icon, filled once selected', (
@@ -143,6 +160,35 @@ void main() {
         tester.widget<MeditationIcon>(find.byType(MeditationIcon)).fill,
         isTrue,
       );
+    });
+  });
+
+  group('with the Calendar tab on', () {
+    setUp(() => dotenv.testLoad(fileInput: 'LEARN_TAB_ENABLED=false\n'));
+
+    testWidgets('the bar reads Home · Calendar · Live · Practice · Me', (
+      tester,
+    ) async {
+      expect(await _barOrder(tester, calendarTab: true), [
+        MainTab.home.index,
+        MainTab.calendar.index,
+        if (showsLiveTab) MainTab.live.index,
+        MainTab.practice.index,
+        MainTab.me.index,
+      ]);
+    });
+
+    testWidgets("Connect's unread dot moves to Me", (tester) async {
+      Future<List<int>> dotted({required bool calendarTab}) async => [
+        for (final item in await _items(
+          tester,
+          calendarTab: calendarTab,
+          connectHasUnread: true,
+        ))
+          if (item.hasBadge) item.type,
+      ];
+      expect(await dotted(calendarTab: true), [MainTab.me.index]);
+      expect(await dotted(calendarTab: false), [MainTab.connect.index]);
     });
   });
 

@@ -10,6 +10,7 @@ import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/auth_notifier.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_tab_screen.dart';
 import 'package:flutter_pecha/features/group_profile/data/datasource/group_profile_remote_datasource.dart';
@@ -66,6 +67,8 @@ void main() {
     WidgetTester tester, {
     required List<String> opened,
     String lastSpaceId = 'a',
+    List<GroupProfile> spaces = _spaces,
+    bool asPage = false,
   }) async {
     SharedPreferences.setMockInitialValues({
       StorageKeys.connectLastSpaceId: lastSpaceId,
@@ -77,8 +80,9 @@ void main() {
         contentLanguageProvider.overrideWith((ref) => _FixedContentLanguage()),
         analyticsServiceProvider.overrideWithValue(_NoopAnalytics()),
         joinedSpacesProvider.overrideWithValue(
-          const JoinedSpaces(spaces: _spaces, isLoading: false),
+          JoinedSpaces(spaces: spaces, isLoading: false),
         ),
+        discoverGroupsProvider.overrideWith((ref) => _NoDiscover()),
         unreadSpacesProvider.overrideWithValue(const {}),
         groupProfileRepositoryProvider.overrideWithValue(
           GroupProfileRepositoryImpl(
@@ -93,14 +97,35 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(
-          locale: Locale('en'),
+        child: MaterialApp(
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ConnectTabScreen()),
+          home:
+              asPage
+                  ? Builder(
+                    builder:
+                        (context) => TextButton(
+                          onPressed:
+                              () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder:
+                                      (_) =>
+                                          const ConnectTabScreen(isPage: true),
+                                ),
+                              ),
+                          child: const Text('open'),
+                        ),
+                  )
+                  : const Scaffold(body: ConnectTabScreen()),
         ),
       ),
     );
+    if (asPage) {
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
     await settle(tester);
     return container;
   }
@@ -171,6 +196,37 @@ void main() {
     await unmount(tester);
   });
 
+  for (final (name, spaces) in [
+    ('a space', _spaces),
+    ('the landing page', const <GroupProfile>[]),
+  ]) {
+    testWidgets('as a page, $name has a back arrow that closes it', (
+      tester,
+    ) async {
+      await pump(tester, opened: const ['a'], spaces: spaces, asPage: true);
+      expect(
+        find.byTooltip('Your spaces'),
+        spaces.isEmpty ? findsNothing : findsOneWidget,
+      );
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(ConnectTabScreen), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+      await unmount(tester);
+    });
+  }
+
+  testWidgets('as a tab there is no back arrow', (tester) async {
+    await pump(tester, opened: const ['a']);
+
+    expect(find.byTooltip('Back'), findsNothing);
+    expect(find.byTooltip('Your spaces'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('waits for the opened spaces before opening one', (tester) async {
     final container = ProviderContainer(
       overrides: [
@@ -201,6 +257,15 @@ void main() {
     expect(find.byType(GroupProfileScreen), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+}
+
+/// The landing page's spaces to start from: none, and nothing is fetched.
+class _NoDiscover extends StateNotifier<DiscoverGroupsState>
+    implements DiscoverGroupsNotifier {
+  _NoDiscover() : super(const DiscoverGroupsState());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
 
 /// The stored opened ids, still being read.
