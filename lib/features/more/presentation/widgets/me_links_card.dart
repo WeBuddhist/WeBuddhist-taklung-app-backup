@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/config/router/app_routes.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
+import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
+import 'package:flutter_pecha/features/connect/presentation/screens/connect_tab_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/my_groups_screen.dart';
 import 'package:flutter_pecha/features/more/domain/entities/user_stats.dart';
 import 'package:flutter_pecha/features/more/presentation/utils/me_analytics.dart';
@@ -12,13 +14,21 @@ import 'package:go_router/go_router.dart';
 
 /// The user's own lists, each with how many are in it.
 class MeLinksCard extends ConsumerWidget {
-  const MeLinksCard({super.key, required this.stats, this.onListClosed});
+  const MeLinksCard({
+    super.key,
+    required this.stats,
+    this.onListClosed,
+    this.showConnect = Brand.featureConnect && Brand.showsCalendarTab,
+  });
 
   /// Null when they could not be loaded: the rows then have no counts.
   final UserStats? stats;
 
   /// Called when a list opened from here closes: its count may have changed.
   final VoidCallback? onListClosed;
+
+  /// Whether Connect opens from here: Calendar has its place in the bar.
+  final bool showConnect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,6 +75,23 @@ class MeLinksCard extends ConsumerWidget {
               onTap: () async {
                 trackTap(MeItem.bookmarks);
                 await context.pushNamed('bookmarks');
+                onListClosed?.call();
+              },
+            ),
+          if (showConnect)
+            MeRow(
+              label: l10n.nav_connect,
+              hasUnread: ref.watch(
+                unreadSpacesProvider.select((spaces) => spaces.isNotEmpty),
+              ),
+              onTap: () async {
+                trackTap(MeItem.connect);
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: 'connect'),
+                    builder: (_) => const ConnectTabScreen(isPage: true),
+                  ),
+                );
                 onListClosed?.call();
               },
             ),
