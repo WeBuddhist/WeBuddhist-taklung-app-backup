@@ -234,6 +234,20 @@ abstract final class Brand {
     'BRAND_FEATURE_LEARN',
     defaultValue: true,
   );
+  static const bool featureLive = bool.fromEnvironment(
+    'BRAND_FEATURE_LIVE',
+    defaultValue: false,
+  );
+
+  // ============ Live ============
+  /// The event the Live tab streams and follows. Empty hides the tab.
+  static const String liveEventId = String.fromEnvironment(
+    'BRAND_LIVE_EVENT_ID',
+    defaultValue: '',
+  );
+
+  /// Whether the Live tab shows: the switch is on and names an event.
+  static bool get showsLive => featureLive && liveEventId.isNotEmpty;
 
   static bool isEnabled(BrandFeature feature) => switch (feature) {
     BrandFeature.connect => featureConnect,
@@ -248,6 +262,7 @@ abstract final class Brand {
     BrandFeature.timer => featureTimer,
     BrandFeature.poems => featurePoems,
     BrandFeature.learn => featureLearn,
+    BrandFeature.live => featureLive,
   };
 
   /// Every setting by its key, as compiled into this build. Tests compare it
@@ -295,6 +310,8 @@ abstract final class Brand {
     'BRAND_FEATURE_TIMER': featureTimer,
     'BRAND_FEATURE_POEMS': featurePoems,
     'BRAND_FEATURE_LEARN': featureLearn,
+    'BRAND_FEATURE_LIVE': featureLive,
+    'BRAND_LIVE_EVENT_ID': liveEventId,
   };
 }
 
@@ -314,4 +331,5 @@ enum BrandFeature {
   timer,
   poems,
   learn,
+  live,
 }

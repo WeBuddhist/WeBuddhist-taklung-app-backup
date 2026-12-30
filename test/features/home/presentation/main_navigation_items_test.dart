@@ -9,6 +9,7 @@ import 'package:flutter_pecha/features/auth/presentation/providers/user_notifier
 import 'package:flutter_pecha/features/auth/presentation/state/auth_state.dart';
 import 'package:flutter_pecha/features/auth/presentation/state/user_state.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:flutter_pecha/features/live/presentation/screens/live_test_stream.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,6 +100,7 @@ void main() {
       expect(MainTab.connect.index, 2);
       expect(MainTab.me.index, 3);
       expect(MainTab.learn.index, 4);
+      expect(MainTab.live.index, 5);
     });
 
     testWidgets('Learn shows the reels icon, filled once selected', (
@@ -154,6 +156,18 @@ void main() {
         MainTab.connect.index,
         MainTab.me.index,
       ]);
+    });
+
+    testWidgets('Live sits between Practice and Connect, only with the brand '
+        'switch', (tester) async {
+      final order = await _barOrder(tester);
+      if (!showsLiveTab) {
+        expect(order, isNot(contains(MainTab.live.index)));
+        return;
+      }
+      final live = order.indexOf(MainTab.live.index);
+      expect(order[live - 1], MainTab.practice.index);
+      expect(order[live + 1], MainTab.connect.index);
     });
 
     testWidgets('no reels icon, and the second item is Practice', (
