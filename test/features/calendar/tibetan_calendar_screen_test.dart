@@ -154,6 +154,18 @@ void main() {
     return container;
   }
 
+  testWidgets('has a back arrow as a page', (tester) async {
+    await pumpScreen(tester);
+
+    expect(find.byTooltip('Back'), findsOneWidget);
+  });
+
+  testWidgets('has no back arrow as a tab', (tester) async {
+    await pumpScreen(tester, home: const TibetanCalendarScreen(isTab: true));
+    expect(find.byTooltip('Back'), findsNothing);
+    expect(find.text('Calendar'), findsOneWidget);
+  });
+
   testWidgets('opens on today: header + month reflect the current date', (
     tester,
   ) async {

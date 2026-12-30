@@ -50,6 +50,8 @@ All keys are flat in `brand.json`. Text and colours are JSON strings, colours as
 ## Feature switches
 A switch that's `false` removes the feature's own ways in: its tabs, tiles, buttons and menu rows. A link or notification into it opens Home. Other features' flows still open it (a plan task still opens the timer), so nothing breaks halfway. Its code stays in the build.
 
-Switches: `CONNECT`, `SPACES`, `PRACTICE`, `PLANS`, `READER`, `CHAT`, `PRAYER_REQUESTS`, `MALA`, `CALENDAR`, `TIMER`, `POEMS`, `LEARN`, `LIVE`. Sign-in, onboarding, notifications, Home and Me have none.
+Switches: `CONNECT`, `SPACES`, `PRACTICE`, `PLANS`, `READER`, `CHAT`, `PRAYER_REQUESTS`, `MALA`, `CALENDAR`, `CALENDAR_TAB`, `TIMER`, `POEMS`, `LEARN`, `LIVE`. Sign-in, onboarding, notifications, Home and Me have none.
+
+`CALENDAR_TAB` changes the bottom bar to Home · Calendar · Live · Practice · Me: Connect moves to the Me page, under Bookmarks (signed-in users only), and Home's header loses its calendar button. It needs `CALENDAR` on.
 
 A new feature in a community app goes behind a new switch, off for `webuddhist` and `template`, so it can be offered to the mother app.

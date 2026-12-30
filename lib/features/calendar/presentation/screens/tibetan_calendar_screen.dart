@@ -33,7 +33,11 @@ import 'package:go_router/go_router.dart';
 /// app resumes on a later calendar day — so a process left alive across
 /// midnight still shows today's lunar date and fetches the current month.
 class TibetanCalendarScreen extends ConsumerStatefulWidget {
-  const TibetanCalendarScreen({super.key});
+  const TibetanCalendarScreen({super.key, this.isTab = false});
+
+  /// Whether this is the bottom bar's Calendar tab, which has nothing to go
+  /// back to, so no back arrow.
+  final bool isTab;
 
   @override
   ConsumerState<TibetanCalendarScreen> createState() =>
@@ -202,17 +206,21 @@ class _TibetanCalendarScreenState extends ConsumerState<TibetanCalendarScreen>
         scrolledUnderElevation: 0,
         centerTitle: true,
         backgroundColor: theme.scaffoldBackgroundColor,
-        leading: IconButton(
-          icon: const Icon(AppAssets.arrowLeft, size: 24),
-          tooltip: l10n.back,
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.home);
-            }
-          },
-        ),
+        automaticallyImplyLeading: false,
+        leading:
+            widget.isTab
+                ? null
+                : IconButton(
+                  icon: const Icon(AppAssets.arrowLeft, size: 24),
+                  tooltip: l10n.back,
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.home);
+                    }
+                  },
+                ),
         title: Text(
           l10n.calendar_title,
           strutStyle: context.tibetanStrutStyle(

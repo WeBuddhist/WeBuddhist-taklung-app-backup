@@ -19,6 +19,7 @@ enum MeItem {
   startTimer,
   mySpaces,
   bookmarks,
+  connect,
   meditationTime,
   recitations,
   findEvent;
@@ -36,6 +37,7 @@ enum MeItem {
     MeItem.startTimer => 'start_timer',
     MeItem.mySpaces => 'my_spaces',
     MeItem.bookmarks => 'bookmarks',
+    MeItem.connect => 'connect',
     MeItem.meditationTime => 'meditation_time',
     MeItem.recitations => 'recitations',
     MeItem.findEvent => 'find_event',

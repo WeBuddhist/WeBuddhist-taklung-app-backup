@@ -10,6 +10,7 @@ import 'package:flutter_pecha/core/widgets/reels_icon.dart';
 import 'package:flutter_pecha/core/theme/app_theme.dart';
 import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
+import 'package:flutter_pecha/features/calendar/presentation/screens/tibetan_calendar_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/providers/connect_space_providers.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_tab_screen.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/home_screen.dart';
@@ -30,7 +31,7 @@ import 'package:go_router/go_router.dart';
 /// New tabs go at the end so existing indexes (deep links, push routing,
 /// analytics) keep their meaning; the bar draws items in list order, not
 /// index order, so [MainTab.learn] can sit second, after Home.
-enum MainTab { home, practice, connect, me, learn, live }
+enum MainTab { home, practice, connect, me, learn, live, calendar }
 
 final mainNavigationIndexProvider = StateProvider<int>(
   (ref) => MainTab.home.index,
@@ -57,12 +58,24 @@ final pendingOnboardingLandingProvider =
 /// Practice · Connect · Me; off, Home · Practice · Connect · Me. A brand with
 /// Live ([showsLiveTab]) adds it between Practice and Connect. Only the
 /// list order moves: each item's `type` stays its [MainTab] index.
+///
+/// With [calendarTab] the bar reads Home · Calendar · Live · Practice · Me
+/// (Learn, when on, stays after Home). Connect then opens from the Me page,
+/// so its dot moves to the Me tab.
 List<AppBottomBarItemModel<int>> mainNavigationItems(
   BuildContext context, {
   String? meAvatarUrl,
   bool connectHasUnread = false,
+  bool calendarTab = Brand.showsCalendarTab,
 }) {
   final localizations = AppLocalizations.of(context)!;
+  final practice = AppBottomBarItemModel(
+    type: MainTab.practice.index,
+    label: localizations.nav_practice,
+    selectedWidget: const PracticeExploreScreen(),
+    selectedIcon: const MeditationIcon(fill: true),
+    unSelectedIcon: const MeditationIcon(),
+  );
   return [
     AppBottomBarItemModel(
       type: MainTab.home.index,
@@ -79,14 +92,15 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
         selectedIcon: const ReelsIcon(fill: true),
         unSelectedIcon: const ReelsIcon(),
       ),
-    if (Brand.featurePractice)
+    if (calendarTab)
       AppBottomBarItemModel(
-        type: MainTab.practice.index,
-        label: localizations.nav_practice,
-        selectedWidget: const PracticeExploreScreen(),
-        selectedIcon: const MeditationIcon(fill: true),
-        unSelectedIcon: const MeditationIcon(),
+        type: MainTab.calendar.index,
+        label: localizations.calendar_title,
+        selectedWidget: const TibetanCalendarScreen(isTab: true),
+        selectedIconData: AppAssets.calendarSelected,
+        unSelectedIconData: AppAssets.calendarUnselected,
       ),
+    if (Brand.featurePractice && !calendarTab) practice,
     if (showsLiveTab)
       AppBottomBarItemModel(
         type: MainTab.live.index,
@@ -95,7 +109,8 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
         selectedIconData: AppAssets.liveSelected,
         unSelectedIconData: AppAssets.liveUnselected,
       ),
-    if (Brand.featureConnect)
+    if (Brand.featurePractice && calendarTab) practice,
+    if (Brand.featureConnect && !calendarTab)
       AppBottomBarItemModel(
         type: MainTab.connect.index,
         label: localizations.nav_connect,
@@ -111,6 +126,7 @@ List<AppBottomBarItemModel<int>> mainNavigationItems(
       selectedIconData: AppAssets.meSelected,
       unSelectedIconData: AppAssets.meUnselected,
       avatarUrl: meAvatarUrl,
+      hasBadge: Brand.featureConnect && calendarTab && connectHasUnread,
     ),
     // AppBottomBarItemModel(
     //   type: 4,

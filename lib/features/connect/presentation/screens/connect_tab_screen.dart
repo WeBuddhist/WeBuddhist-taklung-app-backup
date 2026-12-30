@@ -14,8 +14,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The Connect tab: the landing page for guests and members with no spaces,
 /// otherwise the page of the space last opened, with ☰ to switch spaces.
+///
+/// With [isPage] it is a page of its own, opened from Me in an app whose
+/// bottom bar has no Connect tab: every state then has a back arrow.
 class ConnectTabScreen extends ConsumerStatefulWidget {
-  const ConnectTabScreen({super.key});
+  const ConnectTabScreen({super.key, this.isPage = false});
+
+  final bool isPage;
 
   @override
   ConsumerState<ConnectTabScreen> createState() => _ConnectTabScreenState();
@@ -38,12 +43,51 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final content = _buildContent(context);
+    return widget.isPage ? Scaffold(body: content) : content;
+  }
+
+  Widget _buildLanding() {
+    if (!widget.isPage) return const ConnectLandingView();
+    return const Stack(
+      children: [
+        ConnectLandingView(),
+        // Over the hero photo, and over the list once it scrolls away.
+        SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: _BackArrow(overPhoto: true),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLoading() {
+    if (!widget.isPage) return const GroupProfileSkeleton();
+    // The arrow sits where the space page puts it.
+    return const SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: _BackArrow(),
+          ),
+          Expanded(child: GroupProfileSkeleton()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     final isMember = ref.watch(
       authProvider.select((auth) => auth.isLoggedIn && !auth.isGuest),
     );
     if (!isMember) {
       _trackView('landing', 0);
-      return const ConnectLandingView();
+      return _buildLanding();
     }
 
     final joined = ref.watch(joinedSpacesProvider);
@@ -51,7 +95,7 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
     final opened = ref.watch(connectOpenedSpacesProvider);
     if (joined.isLoading ||
         (joined.spaces.isNotEmpty && (!lastSpace.loaded || !opened.loaded))) {
-      return const GroupProfileSkeleton();
+      return _buildLoading();
     }
 
     final space = resolveConnectSpace(
@@ -60,14 +104,21 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
     );
     if (space == null) {
       _trackView('landing', 0);
-      return const ConnectLandingView();
+      return _buildLanding();
     }
 
     _trackView('space', joined.spaces.length);
+    final spacesMenu = _SpacesMenuButton(currentSpaceId: space.id);
     return GroupProfileScreen(
       key: ValueKey(space.id),
       groupId: space.id,
-      leading: _SpacesMenuButton(currentSpaceId: space.id),
+      leading:
+          widget.isPage
+              ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [const _BackArrow(), spacesMenu],
+              )
+              : spacesMenu,
       analyticsSource: GroupViewSource.connectTab,
       startCollapsed: _landsOnFeed(space.id, opened),
     );
@@ -92,6 +143,28 @@ class _ConnectTabScreenState extends ConsumerState<ConnectTabScreen> {
     }
     return _landingOnFeed;
   }
+}
+
+/// Back to the page Connect was opened from.
+class _BackArrow extends StatelessWidget {
+  const _BackArrow({this.overPhoto = false});
+
+  /// White on a dark circle, legible over any picture.
+  final bool overPhoto;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: () => Navigator.of(context).maybePop(),
+    tooltip: context.l10n.back,
+    style:
+        overPhoto
+            ? IconButton.styleFrom(
+              backgroundColor: Colors.black.withValues(alpha: 0.35),
+              foregroundColor: Colors.white,
+            )
+            : null,
+    icon: const Icon(AppAssets.arrowLeft),
+  );
 }
 
 /// ☰ that opens "Your spaces", dotted when another space has unread

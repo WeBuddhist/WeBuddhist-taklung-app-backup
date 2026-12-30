@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/core/theme/app_colors.dart';
+import 'package:flutter_pecha/features/connect/presentation/widgets/connect_unread_dot.dart';
 
 /// Secondary text on the Me page and My practice.
 Color meSecondaryTextColor(BuildContext context) =>
@@ -81,6 +82,7 @@ class MeRow extends StatelessWidget {
     this.value,
     this.boldValue = false,
     this.leading,
+    this.hasUnread = false,
     this.onTap,
   });
 
@@ -90,6 +92,9 @@ class MeRow extends StatelessWidget {
   /// A total the row is about, not a count beside a link.
   final bool boldValue;
   final Widget? leading;
+
+  /// Puts a red unread dot before the caret.
+  final bool hasUnread;
   final VoidCallback? onTap;
 
   @override
@@ -142,6 +147,7 @@ class MeRow extends StatelessWidget {
                           ),
                         ),
               ),
+              if (hasUnread) const ConnectUnreadDot(),
               // Values line up whether or not the row opens something.
               SizedBox(
                 width: 26,
